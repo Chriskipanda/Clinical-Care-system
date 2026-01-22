@@ -1,0 +1,8 @@
+{
+    "hospital_name": "",
+    "hospital_location": "",
+    "hospital_phone": "",
+    "hospital_email": "",
+    "sms_enabled": 0,
+    "sms_api_url": ""
+}
