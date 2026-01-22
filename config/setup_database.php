@@ -203,6 +203,45 @@ foreach ($tables as $sql) {
     }
 }
 
+// Create views for compatibility
+$views = [
+    // Create visits view as alias for clinical_visits with additional columns for status, diagnosis, notes
+    "DROP VIEW IF EXISTS visits",
+    "CREATE VIEW visits AS 
+     SELECT 
+        id,
+        mother_id,
+        visit_date,
+        visit_type,
+        staff_id as assigned_nurse_id,
+        bp_systolic,
+        bp_diastolic,
+        weight,
+        temperature,
+        pulse_rate,
+        notes,
+        blood_pressure_status,
+        general_health,
+        next_visit_date,
+        'completed' as status,
+        COALESCE(notes, '') as diagnosis,
+        created_at,
+        updated_at
+     FROM clinical_visits"
+];
+
+// Execute view creation
+foreach ($views as $sql) {
+    if (!empty($sql)) {
+        if ($conn->query($sql) === TRUE) {
+            echo "View/Configuration executed successfully<br>";
+        } else {
+            // Continue on error, views might already exist
+            echo "View notice: " . $conn->error . "<br>";
+        }
+    }
+}
+
 // Insert default admin user
 $default_password = password_hash('admin123', PASSWORD_BCRYPT);
 $insert_user = "INSERT INTO users (username, password, email, full_name, role) 
